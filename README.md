@@ -56,6 +56,27 @@ Sharing and combination can be structurally inferred without deciding retention,
 
 The output is a RIM **draft**: the existing RIM 0.1 schema supports only the four concurrency reference cases. Generalizing that schema to boundary, partial and multi-intention records is a separate integration task.
 
+## Inspect the first working milestone
+
+| Artifact | Responsibility |
+| --- | --- |
+| [SEMANTICS.md](SEMANTICS.md) | Fact vocabulary, inference rules and normalization protocol |
+| [spec/grammar.json](spec/grammar.json) | Ten machine-readable semantic rules |
+| [src/infer.mjs](src/infer.mjs) | Deterministic inference from normalized facts |
+| [examples](examples/README.md) | Eleven traceable reference scenarios, including the composed array-and-double case |
+| [evidence/pinned.json](evidence/pinned.json) | Existing grammar, Knowledge Graph and RIM evidence with pinned provenance |
+| `verify.mjs` | Reference and negative-case checks |
+
+No package installation is required for this prototype:
+
+```sh
+node infer.mjs array-and-double
+node infer.mjs share
+node verify.mjs
+```
+
+Nine reference scenarios resolve within the bounded rules; sharing and combination remain deliberately partial. Four RIM comparisons check strategy and parameter-category agreement. Nine negative/partial fixtures exercise uncertainty, conflict and validation. The engine interprets manually supplied facts; it is not yet a Business BDD parser or a workflow compiler.
+
 ## Development principle
 
 M02 remains an evolving prototype. M03 applies and challenges the existing knowledge. Develop small reference cases, make each inference traceable, and verify the rule application before automating normalization or pipeline construction.

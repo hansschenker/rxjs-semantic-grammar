@@ -1,0 +1,853 @@
+{
+  "provenance": {
+    "atlas": {
+      "repository": "hansschenker/rxjs-topology-policy",
+      "commit": "ee19e524babefb0451f79b04ab3c65cea3c84c42",
+      "path": "grammar.json",
+      "blob": "19ecc7fc34aa63c48bb43151945bece315f37dfb"
+    },
+    "semanticTopology": {
+      "repository": "hansschenker/rxjs-semantic-topology",
+      "commit": "39930c3eaf4335890c5404d6af717c7f13671049",
+      "path": "knowledge/graph.json",
+      "blob": "238e561a6d839c196bbe77c5a2386d798816a767"
+    },
+    "rim": {
+      "repository": "hansschenker/rxjs-rim",
+      "commit": "c510892e113dabd3c521b573a69e9e39d7e45dd8",
+      "path": "examples/concurrency.rim.json",
+      "blob": "d0b39344e2905544a15656d21503f51629be98be"
+    },
+    "vocabulary": {
+      "repository": "hansschenker/rxjs-vocabulary",
+      "commit": "b3bf982dd375bf14e684d2f0c6307a3de7bcb695"
+    },
+    "bdd": {
+      "repository": "hansschenker/rxjs-bdd",
+      "commit": "2ff68e4b9c9c7266fd5e8a55cdb1f4939f43b42a"
+    }
+  },
+  "grammarCases": [
+    {
+      "id": "project/form=function",
+      "choices": {
+        "form": "function"
+      },
+      "topologies": [
+        "Transformation"
+      ],
+      "policyKeys": [
+        "value.project"
+      ],
+      "signature": "T* → R*",
+      "required": {
+        "project": "projection"
+      },
+      "optional": {
+        "thisArg": "constant"
+      },
+      "contract": "value",
+      "detail": "Evaluate projection on each source next; output type can itself be Observable.",
+      "scope": "pipeable-grammar",
+      "normalizedTerms": [
+        "action.project"
+      ]
+    },
+    {
+      "id": "gate/direction=take/position=head",
+      "choices": {
+        "direction": "take",
+        "position": "head"
+      },
+      "topologies": [
+        "Transformation"
+      ],
+      "policyKeys": [
+        "lifetime.take",
+        "lifetime.head",
+        "lifetime.count",
+        "lifetime.shortCircuit"
+      ],
+      "signature": "T* → T*",
+      "required": {
+        "count": "count"
+      },
+      "optional": {},
+      "contract": "value",
+      "detail": "Count forwarded values; complete at limit, nonpositive count does not connect.",
+      "scope": "pipeable-grammar",
+      "normalizedTerms": [
+        "action.disconnect",
+        "action.emit",
+        "control.count",
+        "control.predicate"
+      ]
+    },
+    {
+      "id": "flatten/admission=merge/input=project",
+      "choices": {
+        "input": "project",
+        "admission": "merge"
+      },
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policyKeys": [
+        "concurrency.merge"
+      ],
+      "signature": "T* → R*",
+      "required": {
+        "project": "innerProject"
+      },
+      "optional": {
+        "concurrency": "count",
+        "resultSelector": "resultSelector"
+      },
+      "contract": "flatten",
+      "detail": "Admit overlap; at capacity queue incoming work and defer fused projection until admission.",
+      "scope": "pipeable-grammar",
+      "normalizedTerms": [
+        "action.connect",
+        "admission.merge",
+        "control.count",
+        "event.complete",
+        "memory.fifo"
+      ]
+    },
+    {
+      "id": "flatten/admission=switch/input=project",
+      "choices": {
+        "input": "project",
+        "admission": "switch"
+      },
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policyKeys": [
+        "concurrency.switch"
+      ],
+      "signature": "T* → R*",
+      "required": {
+        "project": "innerProject"
+      },
+      "optional": {
+        "resultSelector": "resultSelector"
+      },
+      "contract": "flatten",
+      "detail": "Cancel previous inner before invoking fused projection or connecting latest.",
+      "scope": "pipeable-grammar",
+      "normalizedTerms": [
+        "action.connect",
+        "action.disconnect",
+        "admission.switch"
+      ]
+    },
+    {
+      "id": "flatten/admission=concat/input=project",
+      "choices": {
+        "input": "project",
+        "admission": "concat"
+      },
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policyKeys": [
+        "concurrency.concat"
+      ],
+      "signature": "T* → R*",
+      "required": {
+        "project": "innerProject"
+      },
+      "optional": {
+        "resultSelector": "resultSelector"
+      },
+      "contract": "flatten",
+      "detail": "Queue, admit one at a time; defer fused projection until admission.",
+      "scope": "pipeable-grammar",
+      "normalizedTerms": [
+        "action.connect",
+        "admission.concat",
+        "event.complete",
+        "memory.fifo"
+      ]
+    },
+    {
+      "id": "flatten/admission=exhaust/input=project",
+      "choices": {
+        "input": "project",
+        "admission": "exhaust"
+      },
+      "topologies": [
+        "Dynamic Expansion",
+        "Flattening"
+      ],
+      "policyKeys": [
+        "concurrency.exhaust"
+      ],
+      "signature": "T* → R*",
+      "required": {
+        "project": "innerProject"
+      },
+      "optional": {
+        "resultSelector": "resultSelector"
+      },
+      "contract": "flatten",
+      "detail": "Reject work while active; do not call fused projection for rejected outer values.",
+      "scope": "pipeable-grammar",
+      "normalizedTerms": [
+        "action.connect",
+        "admission.exhaust",
+        "event.complete"
+      ]
+    },
+    {
+      "id": "production/mode=adapt",
+      "choices": {
+        "mode": "adapt"
+      },
+      "topologies": [
+        "Production"
+      ],
+      "policyKeys": [],
+      "signature": "∅ → T*",
+      "required": {
+        "input": "input"
+      },
+      "optional": {
+        "scheduler": "scheduler"
+      },
+      "contract": "source",
+      "detail": "Adapt ObservableInput; scheduled form also needs scheduler.",
+      "scope": "api-boundary",
+      "normalizedTerms": []
+    },
+    {
+      "id": "consumption/mode=subscribe",
+      "choices": {
+        "mode": "subscribe"
+      },
+      "topologies": [
+        "Consumption"
+      ],
+      "policyKeys": [],
+      "signature": "T* → ∅",
+      "required": {
+        "consumer": "consumer"
+      },
+      "optional": {},
+      "contract": "consume",
+      "detail": "Deliver protocol to observer; return Subscription handle.",
+      "scope": "api-boundary",
+      "normalizedTerms": []
+    }
+  ],
+  "graphNodes": [
+    {
+      "id": "topology:Production",
+      "kind": "Topology",
+      "name": "Production",
+      "cardinality": "0 → 1",
+      "type": "∅ → T*",
+      "intention": "Establish a source",
+      "phase": 1,
+      "view": "primary-ports"
+    },
+    {
+      "id": "topology:Transformation",
+      "kind": "Topology",
+      "name": "Transformation",
+      "cardinality": "1 → 1",
+      "type": "T* → R*",
+      "intention": "Modify a dataflow",
+      "phase": 2,
+      "view": "primary-ports"
+    },
+    {
+      "id": "topology:Combination",
+      "kind": "Topology",
+      "name": "Combination",
+      "cardinality": "N → 1",
+      "type": "A* × B* → (A × B)*",
+      "intention": "Coordinate inputs (pairing example)",
+      "phase": 2,
+      "view": "primary-ports"
+    },
+    {
+      "id": "topology:Distribution",
+      "kind": "Topology",
+      "name": "Distribution",
+      "cardinality": "1 → N",
+      "type": "T* → T* × … × T*",
+      "intention": "Distribute a shared execution",
+      "phase": 2,
+      "view": "execution"
+    },
+    {
+      "id": "topology:Consumption",
+      "kind": "Topology",
+      "name": "Consumption",
+      "cardinality": "1 → 0",
+      "type": "T* → ∅",
+      "intention": "Consume notifications at a sink",
+      "phase": 3,
+      "view": "primary-ports"
+    },
+    {
+      "id": "topology:Dynamic Expansion",
+      "kind": "Topology",
+      "name": "Dynamic Expansion",
+      "cardinality": "1 → 1` (internal fan-out)",
+      "type": "T* → (R*)*",
+      "intention": "Describe inner Observables",
+      "phase": 2,
+      "view": "primary-ports"
+    },
+    {
+      "id": "topology:Flattening",
+      "kind": "Topology",
+      "name": "Flattening",
+      "cardinality": "1 → 1` (internal fan-in)",
+      "type": "(T*)* → T*",
+      "intention": "Connect and combine inner executions",
+      "phase": 2,
+      "view": "primary-ports"
+    },
+    {
+      "id": "CON",
+      "kind": "Family",
+      "name": "Concurrency",
+      "question": "What should happen when new work arrives while other work is active?"
+    },
+    {
+      "id": "COO",
+      "kind": "Family",
+      "name": "Coordination",
+      "question": "How should several input streams cooperate?"
+    },
+    {
+      "id": "LIF",
+      "kind": "Family",
+      "name": "Lifetime",
+      "question": "Which portion or execution of a stream should remain active?"
+    },
+    {
+      "id": "SHR",
+      "kind": "Family",
+      "name": "Sharing",
+      "question": "How should one execution be distributed and retained?"
+    },
+    {
+      "id": "VAL",
+      "kind": "Family",
+      "name": "Value",
+      "question": "How should values and state be transformed, selected or summarized?"
+    },
+    {
+      "id": "parameter:fn",
+      "kind": "Parameterization",
+      "notation": "fn",
+      "name": "Functions",
+      "specializations": "Projection, predicate, reducer, error factory, effect, cleanup"
+    },
+    {
+      "id": "parameter:sel",
+      "kind": "Parameterization",
+      "notation": "sel",
+      "name": "Selectors",
+      "specializations": "Key, element, duration, closing, inner Observable, replacement selector"
+    },
+    {
+      "id": "parameter:n",
+      "kind": "Parameterization",
+      "notation": "n",
+      "name": "Counts",
+      "specializations": "Take, skip, group size, replay size, repeat/retry count"
+    },
+    {
+      "id": "parameter:max",
+      "kind": "Parameterization",
+      "notation": "max",
+      "name": "Concurrency limits",
+      "specializations": "Single, bounded overlap, unbounded overlap"
+    },
+    {
+      "id": "CON.Overlap",
+      "kind": "Strategy",
+      "name": "Overlap",
+      "atlasId": "concurrency.merge",
+      "question": "May multiple work executions overlap?",
+      "behavior": "Admit work concurrently; queue at capacity; drain admitted work after outer completion.",
+      "parameterNotes": "Projection or inner descriptions; concurrency limit; optional reducer/seed",
+      "example": "Upload independent files concurrently.",
+      "caveat": "Ordering is not guaranteed. Bounded mergeMap defers projection until admission. expand also introduces recursive feedback."
+    },
+    {
+      "id": "CON.Latest",
+      "kind": "Strategy",
+      "name": "Replace with latest",
+      "atlasId": "concurrency.switch",
+      "question": "Does a new request make earlier work obsolete?",
+      "behavior": "On new work unsubscribe the prior inner, then connect latest; forward the active inner's results.",
+      "parameterNotes": "Projection or inner descriptions; optional state projection/seed",
+      "example": "Live search for the newest query.",
+      "caveat": "Unsubscription requests teardown; external work stops only if producer implements cancellation."
+    },
+    {
+      "id": "CON.Queue",
+      "kind": "Strategy",
+      "name": "Queue",
+      "atlasId": "concurrency.concat",
+      "question": "Must every request be processed in arrival order?",
+      "behavior": "Queue new work; connect one inner at a time; admit next after successful inner completion.",
+      "parameterNotes": "Projection or inner descriptions",
+      "example": "Persist ordered edits.",
+      "caveat": "A never-completing inner blocks the queue. Fused concatMap delays projection until admission."
+    },
+    {
+      "id": "CON.Ignore",
+      "kind": "Strategy",
+      "name": "Ignore while busy",
+      "atlasId": "concurrency.exhaust",
+      "question": "Should new requests be ignored while current work is active?",
+      "behavior": "Admit only when idle; reject new work while busy; release admission on inner completion.",
+      "parameterNotes": "Projection or inner descriptions",
+      "example": "Ignore repeated login clicks during authentication.",
+      "caveat": "Rejected values do not invoke exhaustMap projection. This is not a queue."
+    },
+    {
+      "id": "LIF.Take",
+      "kind": "Strategy",
+      "name": "Take selected portion",
+      "atlasId": "lifetime.take",
+      "question": "Do I need only a selected portion of the source?",
+      "behavior": "Forward selected prefix or tail; count/predicate and completion rules determine delivery and termination.",
+      "parameterNotes": "Count, position, predicate, inclusive flag",
+      "example": "Use the first three results or last two records.",
+      "caveat": "take(0) does not connect upstream; takeLast needs successful completion."
+    },
+    {
+      "id": "VAL.Project",
+      "kind": "Strategy",
+      "name": "Project values",
+      "atlasId": "value.project",
+      "question": "Should each value become a different value?",
+      "behavior": "Apply configured projection, constant or property path on next.",
+      "parameterNotes": "Function, constant, property path",
+      "example": "Convert product record to display model.",
+      "caveat": "Business logic belongs to the function. Observable-valued result describes inner work; projection alone does not flatten it."
+    }
+  ],
+  "graphEdges": [
+    {
+      "from": "CON",
+      "relation": "contains",
+      "to": "CON.Overlap"
+    },
+    {
+      "from": "CON.Overlap",
+      "relation": "hasFacet",
+      "to": "parameter:sel",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "CON.Overlap",
+      "relation": "hasFacet",
+      "to": "parameter:max",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "CON.Overlap",
+      "relation": "hasFacet",
+      "to": "parameter:fn",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "CON",
+      "relation": "contains",
+      "to": "CON.Latest"
+    },
+    {
+      "from": "CON.Latest",
+      "relation": "hasFacet",
+      "to": "parameter:sel",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "CON.Latest",
+      "relation": "hasFacet",
+      "to": "parameter:fn",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "CON",
+      "relation": "contains",
+      "to": "CON.Queue"
+    },
+    {
+      "from": "CON.Queue",
+      "relation": "hasFacet",
+      "to": "parameter:sel",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "CON",
+      "relation": "contains",
+      "to": "CON.Ignore"
+    },
+    {
+      "from": "CON.Ignore",
+      "relation": "hasFacet",
+      "to": "parameter:sel",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "LIF",
+      "relation": "contains",
+      "to": "LIF.Take"
+    },
+    {
+      "from": "LIF.Take",
+      "relation": "hasFacet",
+      "to": "parameter:n",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "LIF.Take",
+      "relation": "hasFacet",
+      "to": "parameter:fn",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "VAL",
+      "relation": "contains",
+      "to": "VAL.Project"
+    },
+    {
+      "from": "VAL.Project",
+      "relation": "hasFacet",
+      "to": "parameter:fn",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "VAL.Project",
+      "relation": "hasFacet",
+      "to": "parameter:sel",
+      "status": "proposed",
+      "meaning": "Potential specialization dimension; not necessarily an argument or required for every realization."
+    },
+    {
+      "from": "topology:Flattening",
+      "relation": "supports",
+      "to": "CON.Queue",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Dynamic Expansion",
+      "relation": "supports",
+      "to": "CON.Queue",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Flattening",
+      "relation": "supports",
+      "to": "CON.Ignore",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Dynamic Expansion",
+      "relation": "supports",
+      "to": "CON.Ignore",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Dynamic Expansion",
+      "relation": "supports",
+      "to": "CON.Overlap",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Flattening",
+      "relation": "supports",
+      "to": "CON.Overlap",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Transformation",
+      "relation": "supports",
+      "to": "VAL.Project",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Transformation",
+      "relation": "supports",
+      "to": "CON.Overlap",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Flattening",
+      "relation": "supports",
+      "to": "CON.Latest",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Dynamic Expansion",
+      "relation": "supports",
+      "to": "CON.Latest",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Transformation",
+      "relation": "supports",
+      "to": "CON.Latest",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    },
+    {
+      "from": "topology:Transformation",
+      "relation": "supports",
+      "to": "LIF.Take",
+      "meaning": "Evidence of a recorded realization; not sufficient for selection."
+    }
+  ],
+  "rimReferenceCases": [
+    {
+      "id": "overlap",
+      "business": {
+        "given": [
+          {
+            "id": "overlap.G1",
+            "text": "A consumer is connected to the workflow."
+          },
+          {
+            "id": "overlap.G2",
+            "text": "Each accepted request is executed by a domain producer that describes a stream of results."
+          },
+          {
+            "id": "overlap.G3",
+            "text": "Exactly one request A is active."
+          }
+        ],
+        "when": [
+          {
+            "id": "overlap.W1",
+            "text": "A new request B arrives."
+          }
+        ],
+        "then": [
+          {
+            "id": "overlap.T1",
+            "text": "Start request B without disconnecting request A."
+          },
+          {
+            "id": "overlap.T2",
+            "text": "Allow at most two concurrent requests."
+          },
+          {
+            "id": "overlap.T3",
+            "text": "Queue further arrivals until capacity becomes available."
+          }
+        ]
+      },
+      "family": "CON",
+      "strategy": "CON.Overlap",
+      "parameterization": [
+        {
+          "category": "sel",
+          "role": "inner producer",
+          "value": {
+            "kind": "binding",
+            "ref": "executeRequest"
+          },
+          "clauseIds": [
+            "overlap.G2"
+          ]
+        },
+        {
+          "category": "max",
+          "role": "maximum concurrent executions",
+          "value": {
+            "kind": "integer",
+            "value": 2
+          },
+          "clauseIds": [
+            "overlap.T2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "latest",
+      "business": {
+        "given": [
+          {
+            "id": "latest.G1",
+            "text": "A consumer is connected to the workflow."
+          },
+          {
+            "id": "latest.G2",
+            "text": "Each accepted request is executed by a domain producer that describes a stream of results."
+          },
+          {
+            "id": "latest.G3",
+            "text": "Exactly one request A is active."
+          }
+        ],
+        "when": [
+          {
+            "id": "latest.W1",
+            "text": "A new request B arrives."
+          }
+        ],
+        "then": [
+          {
+            "id": "latest.T1",
+            "text": "Disconnect the previous request A."
+          },
+          {
+            "id": "latest.T2",
+            "text": "Start request B."
+          },
+          {
+            "id": "latest.T3",
+            "text": "Do not forward later results from the disconnected request A."
+          }
+        ]
+      },
+      "family": "CON",
+      "strategy": "CON.Latest",
+      "parameterization": [
+        {
+          "category": "sel",
+          "role": "inner producer",
+          "value": {
+            "kind": "binding",
+            "ref": "executeRequest"
+          },
+          "clauseIds": [
+            "latest.G2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "business": {
+        "given": [
+          {
+            "id": "queue.G1",
+            "text": "A consumer is connected to the workflow."
+          },
+          {
+            "id": "queue.G2",
+            "text": "Each accepted request is executed by a domain producer that describes a stream of results."
+          },
+          {
+            "id": "queue.G3",
+            "text": "Exactly one request A is active."
+          }
+        ],
+        "when": [
+          {
+            "id": "queue.W1",
+            "text": "A new request B arrives."
+          }
+        ],
+        "then": [
+          {
+            "id": "queue.T1",
+            "text": "Keep request A active."
+          },
+          {
+            "id": "queue.T2",
+            "text": "Queue request B until request A successfully completes."
+          },
+          {
+            "id": "queue.T3",
+            "text": "Process queued requests in their arrival order."
+          }
+        ]
+      },
+      "family": "CON",
+      "strategy": "CON.Queue",
+      "parameterization": [
+        {
+          "category": "sel",
+          "role": "inner producer",
+          "value": {
+            "kind": "binding",
+            "ref": "executeRequest"
+          },
+          "clauseIds": [
+            "queue.G2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ignore",
+      "business": {
+        "given": [
+          {
+            "id": "ignore.G1",
+            "text": "A consumer is connected to the workflow."
+          },
+          {
+            "id": "ignore.G2",
+            "text": "Each accepted request is executed by a domain producer that describes a stream of results."
+          },
+          {
+            "id": "ignore.G3",
+            "text": "Exactly one request A is active."
+          }
+        ],
+        "when": [
+          {
+            "id": "ignore.W1",
+            "text": "A new request B arrives."
+          }
+        ],
+        "then": [
+          {
+            "id": "ignore.T1",
+            "text": "Keep request A active."
+          },
+          {
+            "id": "ignore.T2",
+            "text": "Ignore request B without starting or queuing it."
+          },
+          {
+            "id": "ignore.T3",
+            "text": "Accept a later request when the active request has completed."
+          }
+        ]
+      },
+      "family": "CON",
+      "strategy": "CON.Ignore",
+      "parameterization": [
+        {
+          "category": "sel",
+          "role": "inner producer",
+          "value": {
+            "kind": "binding",
+            "ref": "executeRequest"
+          },
+          "clauseIds": [
+            "ignore.G2"
+          ]
+        }
+      ]
+    }
+  ]
+}

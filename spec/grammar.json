@@ -1,0 +1,475 @@
+{
+  "version": "0.1.0",
+  "rxjsVersion": "7.8.2",
+  "fieldTypes": {
+    "input": {
+      "kind": "enum",
+      "values": [
+        "array",
+        "stream",
+        "streams",
+        "unknown"
+      ]
+    },
+    "output": {
+      "kind": "enum",
+      "values": [
+        "stream",
+        "consumers",
+        "effect",
+        "unknown"
+      ]
+    },
+    "scope": {
+      "kind": "enum",
+      "values": [
+        "each-element",
+        "each-value",
+        "prefix",
+        "active-work",
+        "unknown"
+      ]
+    },
+    "operation": {
+      "kind": "enum",
+      "values": [
+        "adapt",
+        "compute",
+        "retain-prefix",
+        "share-execution",
+        "coordinate",
+        "consume",
+        "execute-work",
+        "unknown"
+      ]
+    },
+    "order": {
+      "kind": "enum",
+      "values": [
+        "input-order",
+        "arrival-order",
+        "unknown"
+      ]
+    },
+    "onExhaustion": {
+      "kind": "enum",
+      "values": [
+        "complete",
+        "unknown"
+      ]
+    },
+    "onLimit": {
+      "kind": "enum",
+      "values": [
+        "complete",
+        "unknown"
+      ]
+    },
+    "ownership": {
+      "kind": "enum",
+      "values": [
+        "one-upstream",
+        "unknown"
+      ]
+    },
+    "onArrival": {
+      "kind": "enum",
+      "values": [
+        "start-with-current",
+        "replace-current",
+        "defer-new",
+        "reject-new",
+        "unknown"
+      ]
+    },
+    "atCapacity": {
+      "kind": "enum",
+      "values": [
+        "queue",
+        "unknown"
+      ]
+    },
+    "release": {
+      "kind": "enum",
+      "values": [
+        "successful-completion",
+        "unknown"
+      ]
+    },
+    "staleResults": {
+      "kind": "enum",
+      "values": [
+        "suppress",
+        "unknown"
+      ]
+    },
+    "producerAdmission": {
+      "kind": "enum",
+      "values": [
+        "before-admission",
+        "on-admission",
+        "unknown"
+      ]
+    },
+    "collection": {
+      "kind": "binding"
+    },
+    "projection": {
+      "kind": "projection"
+    },
+    "count": {
+      "kind": "positive-integer"
+    },
+    "capacity": {
+      "kind": "positive-integer"
+    },
+    "producer": {
+      "kind": "binding"
+    },
+    "consumer": {
+      "kind": "binding"
+    }
+  },
+  "rules": [
+    {
+      "id": "adapt-array",
+      "match": {
+        "input": "array",
+        "output": "stream",
+        "operation": "adapt",
+        "scope": "each-element",
+        "order": "input-order",
+        "onExhaustion": "complete"
+      },
+      "parameters": [
+        {
+          "fact": "collection",
+          "category": null,
+          "role": "source input binding"
+        }
+      ],
+      "result": {
+        "phase": "Production",
+        "topology": {
+          "pattern": "Production",
+          "cardinality": "0 → 1",
+          "view": "description"
+        },
+        "family": null,
+        "strategy": null,
+        "boundaryPolicy": "source.adapt"
+      },
+      "grammarCases": [
+        "production/mode=adapt"
+      ],
+      "questions": [],
+      "explanation": "An existing non-Observable collection becomes a sequence of individual values. The API-boundary policy is not a new pipeable family."
+    },
+    {
+      "id": "project-each",
+      "match": {
+        "input": "stream",
+        "output": "stream",
+        "operation": "compute",
+        "scope": "each-value"
+      },
+      "parameters": [
+        {
+          "fact": "projection",
+          "category": "fn",
+          "role": "projection function"
+        }
+      ],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Transformation",
+          "cardinality": "1 → 1",
+          "view": "description"
+        },
+        "family": "VAL",
+        "strategy": "VAL.Project"
+      },
+      "grammarCases": [
+        "project/form=function"
+      ],
+      "questions": [],
+      "explanation": "Every incoming value is projected to a computed value without changing stream port cardinality."
+    },
+    {
+      "id": "take-prefix",
+      "match": {
+        "input": "stream",
+        "output": "stream",
+        "operation": "retain-prefix",
+        "scope": "prefix",
+        "onLimit": "complete"
+      },
+      "parameters": [
+        {
+          "fact": "count",
+          "category": "n",
+          "role": "maximum number of prefix values"
+        }
+      ],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Transformation",
+          "cardinality": "1 → 1",
+          "view": "description"
+        },
+        "family": "LIF",
+        "strategy": "LIF.Take"
+      },
+      "grammarCases": [
+        "gate/direction=take/position=head"
+      ],
+      "questions": [],
+      "explanation": "The count limits the prefix and ends the connection; earlier source termination remains possible."
+    },
+    {
+      "id": "share-execution",
+      "match": {
+        "input": "stream",
+        "output": "consumers",
+        "operation": "share-execution",
+        "ownership": "one-upstream"
+      },
+      "parameters": [],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Distribution",
+          "cardinality": "1 → N",
+          "view": "execution"
+        },
+        "family": "SHR",
+        "strategy": null
+      },
+      "grammarCases": [],
+      "questions": [
+        "Which values must late consumers receive: live only, current/initial, retained history, or final result?",
+        "Who opens and closes the upstream connection: manually, by consumer count, or within a scope?",
+        "What should happen after completion, error or last disconnect?"
+      ],
+      "explanation": "One execution is distributed; connection and retention are not implied by the topology."
+    },
+    {
+      "id": "coordinate-streams",
+      "match": {
+        "input": "streams",
+        "output": "stream",
+        "operation": "coordinate"
+      },
+      "parameters": [],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Combination",
+          "cardinality": "N → 1",
+          "view": "description"
+        },
+        "family": "COO",
+        "strategy": null
+      },
+      "grammarCases": [],
+      "questions": [
+        "Should values flow as they arrive, sequentially, as latest-value combinations, as positional pairs, from the first responder, or after successful completion?",
+        "Which inputs and emission trigger are required?"
+      ],
+      "explanation": "The structure is known but coordination behavior is unspecified."
+    },
+    {
+      "id": "consume-values",
+      "match": {
+        "input": "stream",
+        "output": "effect",
+        "operation": "consume",
+        "scope": "each-value"
+      },
+      "parameters": [
+        {
+          "fact": "consumer",
+          "category": "fn",
+          "role": "external consumer function"
+        }
+      ],
+      "result": {
+        "phase": "Consumption",
+        "topology": {
+          "pattern": "Consumption",
+          "cardinality": "1 → 0",
+          "view": "description"
+        },
+        "family": null,
+        "strategy": null,
+        "boundaryPolicy": "consumption"
+      },
+      "grammarCases": [
+        "consumption/mode=subscribe"
+      ],
+      "questions": [],
+      "explanation": "A terminal consumer receives notifications; its subscription handle is not another Observable."
+    },
+    {
+      "id": "overlap-work",
+      "match": {
+        "input": "stream",
+        "output": "stream",
+        "operation": "execute-work",
+        "scope": "active-work",
+        "onArrival": "start-with-current",
+        "atCapacity": "queue",
+        "release": "successful-completion",
+        "producerAdmission": "on-admission"
+      },
+      "parameters": [
+        {
+          "fact": "producer",
+          "category": "sel",
+          "role": "inner producer"
+        },
+        {
+          "fact": "capacity",
+          "category": "max",
+          "role": "maximum concurrent executions"
+        }
+      ],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Dynamic Expansion",
+          "patterns": [
+            "Dynamic Expansion",
+            "Flattening"
+          ],
+          "cardinality": "1 → 1",
+          "view": "description-and-inner-execution"
+        },
+        "family": "CON",
+        "strategy": "CON.Overlap"
+      },
+      "grammarCases": [
+        "flatten/admission=merge/input=project"
+      ],
+      "questions": [],
+      "explanation": "Admit new work without replacing active work until capacity is reached; then queue."
+    },
+    {
+      "id": "replace-work",
+      "match": {
+        "input": "stream",
+        "output": "stream",
+        "operation": "execute-work",
+        "scope": "active-work",
+        "onArrival": "replace-current",
+        "staleResults": "suppress",
+        "producerAdmission": "on-admission"
+      },
+      "parameters": [
+        {
+          "fact": "producer",
+          "category": "sel",
+          "role": "inner producer"
+        }
+      ],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Dynamic Expansion",
+          "patterns": [
+            "Dynamic Expansion",
+            "Flattening"
+          ],
+          "cardinality": "1 → 1",
+          "view": "description-and-inner-execution"
+        },
+        "family": "CON",
+        "strategy": "CON.Latest"
+      },
+      "grammarCases": [
+        "flatten/admission=switch/input=project"
+      ],
+      "questions": [],
+      "explanation": "Unsubscribe the previous inner before connecting the new one; external cancellation requires producer teardown."
+    },
+    {
+      "id": "queue-work",
+      "match": {
+        "input": "stream",
+        "output": "stream",
+        "operation": "execute-work",
+        "scope": "active-work",
+        "onArrival": "defer-new",
+        "release": "successful-completion",
+        "order": "arrival-order",
+        "producerAdmission": "on-admission"
+      },
+      "parameters": [
+        {
+          "fact": "producer",
+          "category": "sel",
+          "role": "inner producer"
+        }
+      ],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Dynamic Expansion",
+          "patterns": [
+            "Dynamic Expansion",
+            "Flattening"
+          ],
+          "cardinality": "1 → 1",
+          "view": "description-and-inner-execution"
+        },
+        "family": "CON",
+        "strategy": "CON.Queue"
+      },
+      "grammarCases": [
+        "flatten/admission=concat/input=project"
+      ],
+      "questions": [],
+      "explanation": "Keep current work active and admit queued work in arrival order after successful completion."
+    },
+    {
+      "id": "ignore-work",
+      "match": {
+        "input": "stream",
+        "output": "stream",
+        "operation": "execute-work",
+        "scope": "active-work",
+        "onArrival": "reject-new",
+        "release": "successful-completion",
+        "producerAdmission": "on-admission"
+      },
+      "parameters": [
+        {
+          "fact": "producer",
+          "category": "sel",
+          "role": "inner producer"
+        }
+      ],
+      "result": {
+        "phase": "Transformation",
+        "topology": {
+          "pattern": "Dynamic Expansion",
+          "patterns": [
+            "Dynamic Expansion",
+            "Flattening"
+          ],
+          "cardinality": "1 → 1",
+          "view": "description-and-inner-execution"
+        },
+        "family": "CON",
+        "strategy": "CON.Ignore"
+      },
+      "grammarCases": [
+        "flatten/admission=exhaust/input=project"
+      ],
+      "questions": [],
+      "explanation": "Reject new work while busy without calling its producer; reopen admission after completion."
+    }
+  ]
+}

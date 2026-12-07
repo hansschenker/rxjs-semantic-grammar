@@ -1,0 +1,829 @@
+[
+  {
+    "name": "bare-latest",
+    "scenario": {
+      "id": "bare-latest",
+      "clauses": [
+        {
+          "id": "latest.G1",
+          "text": "A consumer is connected to the workflow.",
+          "role": "Given"
+        },
+        {
+          "id": "latest.G2",
+          "text": "Each accepted request is executed by a domain producer that describes a stream of results.",
+          "role": "And"
+        },
+        {
+          "id": "latest.G3",
+          "text": "Exactly one request A is active.",
+          "role": "And"
+        },
+        {
+          "id": "latest.W1",
+          "text": "A new request B arrives.",
+          "role": "When"
+        },
+        {
+          "id": "latest.T1",
+          "text": "Disconnect the previous request A.",
+          "role": "Then"
+        },
+        {
+          "id": "latest.T2",
+          "text": "Start request B.",
+          "role": "And"
+        },
+        {
+          "id": "latest.T3",
+          "text": "Do not forward later results from the disconnected request A.",
+          "role": "And"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "onArrival",
+              "value": "unknown",
+              "clauseIds": [
+                "latest.T3"
+              ]
+            }
+          ]
+        }
+      ],
+      "normalizationNotes": [
+        "The request producer is a symbolic domain binding, not an executed function."
+      ]
+    },
+    "expected": "unresolved"
+  },
+  {
+    "name": "conflicting-arrival",
+    "scenario": {
+      "id": "conflicting-arrival",
+      "clauses": [
+        {
+          "id": "latest.G1",
+          "text": "A consumer is connected to the workflow.",
+          "role": "Given"
+        },
+        {
+          "id": "latest.G2",
+          "text": "Each accepted request is executed by a domain producer that describes a stream of results.",
+          "role": "And"
+        },
+        {
+          "id": "latest.G3",
+          "text": "Exactly one request A is active.",
+          "role": "And"
+        },
+        {
+          "id": "latest.W1",
+          "text": "A new request B arrives.",
+          "role": "When"
+        },
+        {
+          "id": "latest.T1",
+          "text": "Disconnect the previous request A.",
+          "role": "Then"
+        },
+        {
+          "id": "latest.T2",
+          "text": "Start request B.",
+          "role": "And"
+        },
+        {
+          "id": "latest.T3",
+          "text": "Do not forward later results from the disconnected request A.",
+          "role": "And"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "latest.G2",
+                "latest.W1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "latest.G2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "execute-work",
+              "clauseIds": [
+                "latest.G2",
+                "latest.W1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "active-work",
+              "clauseIds": [
+                "latest.G3",
+                "latest.W1"
+              ]
+            },
+            {
+              "name": "producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "latest.G2"
+              ]
+            },
+            {
+              "name": "producerAdmission",
+              "value": "on-admission",
+              "clauseIds": [
+                "latest.G2",
+                "latest.T1",
+                "latest.T2",
+                "latest.T3"
+              ]
+            },
+            {
+              "name": "onArrival",
+              "value": "replace-current",
+              "clauseIds": [
+                "latest.T1",
+                "latest.T2"
+              ]
+            },
+            {
+              "name": "staleResults",
+              "value": "suppress",
+              "clauseIds": [
+                "latest.T3"
+              ]
+            },
+            {
+              "name": "onArrival",
+              "value": "reject-new",
+              "clauseIds": [
+                "latest.T3"
+              ]
+            }
+          ]
+        }
+      ],
+      "normalizationNotes": [
+        "The request producer is a symbolic domain binding, not an executed function."
+      ]
+    },
+    "expected": "invalid"
+  },
+  {
+    "name": "missing-projection",
+    "scenario": {
+      "id": "missing-projection",
+      "clauses": [
+        {
+          "id": "double.G1",
+          "role": "Given",
+          "text": "I have an Observable of numbers."
+        },
+        {
+          "id": "double.W1",
+          "role": "When",
+          "text": "A number arrives."
+        },
+        {
+          "id": "double.T1",
+          "role": "Then",
+          "text": "Emit twice its value through the resulting Observable."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "double.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "compute",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-value",
+              "clauseIds": [
+                "double.W1",
+                "double.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expected": "unresolved"
+  },
+  {
+    "name": "untraced-count",
+    "scenario": {
+      "id": "untraced-count",
+      "clauses": [
+        {
+          "id": "take-five.G1",
+          "role": "Given",
+          "text": "I have an Observable of numbers."
+        },
+        {
+          "id": "take-five.W1",
+          "role": "When",
+          "text": "Numbers arrive."
+        },
+        {
+          "id": "take-five.T1",
+          "role": "Then",
+          "text": "Forward at most the first five numbers and complete at the fifth, or earlier if the source completes."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "take-five.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "retain-prefix",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "prefix",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "onLimit",
+              "value": "complete",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "count",
+              "value": 5,
+              "clauseIds": [
+                "absent"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expected": "invalid"
+  },
+  {
+    "name": "invalid-capacity",
+    "scenario": {
+      "id": "invalid-capacity",
+      "clauses": [
+        {
+          "id": "overlap.G1",
+          "text": "A consumer is connected to the workflow.",
+          "role": "Given"
+        },
+        {
+          "id": "overlap.G2",
+          "text": "Each accepted request is executed by a domain producer that describes a stream of results.",
+          "role": "And"
+        },
+        {
+          "id": "overlap.G3",
+          "text": "Exactly one request A is active.",
+          "role": "And"
+        },
+        {
+          "id": "overlap.W1",
+          "text": "A new request B arrives.",
+          "role": "When"
+        },
+        {
+          "id": "overlap.T1",
+          "text": "Start request B without disconnecting request A.",
+          "role": "Then"
+        },
+        {
+          "id": "overlap.T2",
+          "text": "Allow at most two concurrent requests.",
+          "role": "And"
+        },
+        {
+          "id": "overlap.T3",
+          "text": "Queue further arrivals until capacity becomes available.",
+          "role": "And"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "overlap.G2",
+                "overlap.W1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "overlap.G2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "execute-work",
+              "clauseIds": [
+                "overlap.G2",
+                "overlap.W1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "active-work",
+              "clauseIds": [
+                "overlap.G3",
+                "overlap.W1"
+              ]
+            },
+            {
+              "name": "producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "overlap.G2"
+              ]
+            },
+            {
+              "name": "producerAdmission",
+              "value": "on-admission",
+              "clauseIds": [
+                "overlap.G2",
+                "overlap.T1",
+                "overlap.T2",
+                "overlap.T3"
+              ]
+            },
+            {
+              "name": "onArrival",
+              "value": "start-with-current",
+              "clauseIds": [
+                "overlap.T1"
+              ]
+            },
+            {
+              "name": "capacity",
+              "value": 0,
+              "clauseIds": [
+                "overlap.T2"
+              ]
+            },
+            {
+              "name": "atCapacity",
+              "value": "queue",
+              "clauseIds": [
+                "overlap.T3"
+              ]
+            },
+            {
+              "name": "release",
+              "value": "successful-completion",
+              "clauseIds": [
+                "overlap.T3"
+              ]
+            }
+          ]
+        }
+      ],
+      "normalizationNotes": [
+        "The request producer is a symbolic domain binding, not an executed function.",
+        "The existing RIM example has a capacity-release constraint; successful completion is the intended normal release. Unhandled failure policy remains unspecified."
+      ]
+    },
+    "expected": "invalid"
+  },
+  {
+    "name": "unsupported-extra-constraint",
+    "scenario": {
+      "id": "unsupported-extra-constraint",
+      "clauses": [
+        {
+          "id": "double.G1",
+          "role": "Given",
+          "text": "I have an Observable of numbers."
+        },
+        {
+          "id": "double.W1",
+          "role": "When",
+          "text": "A number arrives."
+        },
+        {
+          "id": "double.T1",
+          "role": "Then",
+          "text": "Emit twice its value through the resulting Observable."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "double.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "compute",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-value",
+              "clauseIds": [
+                "double.W1",
+                "double.T1"
+              ]
+            },
+            {
+              "name": "projection",
+              "value": {
+                "kind": "multiply",
+                "factor": 2
+              },
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "onLimit",
+              "value": "complete",
+              "clauseIds": [
+                "double.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expected": "unresolved"
+  },
+  {
+    "name": "forward-reference",
+    "scenario": {
+      "id": "forward-reference",
+      "clauses": [
+        {
+          "id": "array-and-double.G1",
+          "role": "Given",
+          "text": "I have an array of numbers called numbers but no Observable."
+        },
+        {
+          "id": "array-and-double.W1",
+          "role": "When",
+          "text": "A consumer requests the numbers as a stream."
+        },
+        {
+          "id": "array-and-double.T1",
+          "role": "Then",
+          "text": "Provide each array element in order and complete after the final element."
+        },
+        {
+          "id": "array-and-double.T2",
+          "role": "And",
+          "text": "Emit twice the value of every element in the resulting stream."
+        }
+      ],
+      "units": [
+        {
+          "id": "source",
+          "after": [
+            "projection"
+          ],
+          "facts": [
+            {
+              "name": "input",
+              "value": "array",
+              "clauseIds": [
+                "array-and-double.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "adapt",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-element",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "order",
+              "value": "input-order",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "onExhaustion",
+              "value": "complete",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "collection",
+              "value": {
+                "kind": "binding",
+                "ref": "numbers"
+              },
+              "clauseIds": [
+                "array-and-double.G1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "projection",
+          "after": [
+            "source"
+          ],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "compute",
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-value",
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            },
+            {
+              "name": "projection",
+              "value": {
+                "kind": "multiply",
+                "factor": 2
+              },
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expected": "invalid"
+  },
+  {
+    "name": "unknown-fact",
+    "scenario": {
+      "id": "unknown-fact",
+      "clauses": [
+        {
+          "id": "double.G1",
+          "role": "Given",
+          "text": "I have an Observable of numbers."
+        },
+        {
+          "id": "double.W1",
+          "role": "When",
+          "text": "A number arrives."
+        },
+        {
+          "id": "double.T1",
+          "role": "Then",
+          "text": "Emit twice its value through the resulting Observable."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "double.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "compute",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-value",
+              "clauseIds": [
+                "double.W1",
+                "double.T1"
+              ]
+            },
+            {
+              "name": "projection",
+              "value": {
+                "kind": "multiply",
+                "factor": 2
+              },
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "imagined",
+              "value": "yes",
+              "clauseIds": [
+                "double.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expected": "invalid"
+  },
+  {
+    "name": "unmatched-intention",
+    "scenario": {
+      "id": "unmatched-intention",
+      "clauses": [
+        {
+          "id": "take-five.G1",
+          "role": "Given",
+          "text": "I have an Observable of numbers."
+        },
+        {
+          "id": "take-five.W1",
+          "role": "When",
+          "text": "Numbers arrive."
+        },
+        {
+          "id": "take-five.T1",
+          "role": "Then",
+          "text": "Forward at most the first five numbers and complete at the fifth, or earlier if the source completes."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "take-five.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "retain-prefix",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "prefix",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "onLimit",
+              "value": "unknown",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "count",
+              "value": 5,
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "expected": "unresolved"
+  }
+]

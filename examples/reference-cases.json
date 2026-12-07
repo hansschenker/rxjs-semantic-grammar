@@ -1,0 +1,1016 @@
+{
+  "version": "0.1.0",
+  "normalization": "manual reference facts; not parser output",
+  "cases": [
+    {
+      "id": "array-source",
+      "clauses": [
+        {
+          "id": "array-source.G1",
+          "role": "Given",
+          "text": "I have an array of numbers called numbers, but no Observable."
+        },
+        {
+          "id": "array-source.W1",
+          "role": "When",
+          "text": "A consumer requests the numbers as a stream."
+        },
+        {
+          "id": "array-source.T1",
+          "role": "Then",
+          "text": "Provide each number in array order and complete after the last number."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "array",
+              "clauseIds": [
+                "array-source.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "array-source.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "adapt",
+              "clauseIds": [
+                "array-source.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-element",
+              "clauseIds": [
+                "array-source.T1"
+              ]
+            },
+            {
+              "name": "order",
+              "value": "input-order",
+              "clauseIds": [
+                "array-source.T1"
+              ]
+            },
+            {
+              "name": "onExhaustion",
+              "value": "complete",
+              "clauseIds": [
+                "array-source.T1"
+              ]
+            },
+            {
+              "name": "collection",
+              "value": {
+                "kind": "binding",
+                "ref": "numbers"
+              },
+              "clauseIds": [
+                "array-source.G1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "clauses": [
+        {
+          "id": "double.G1",
+          "role": "Given",
+          "text": "I have an Observable of numbers."
+        },
+        {
+          "id": "double.W1",
+          "role": "When",
+          "text": "A number arrives."
+        },
+        {
+          "id": "double.T1",
+          "role": "Then",
+          "text": "Emit twice its value through the resulting Observable."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "double.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "compute",
+              "clauseIds": [
+                "double.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-value",
+              "clauseIds": [
+                "double.W1",
+                "double.T1"
+              ]
+            },
+            {
+              "name": "projection",
+              "value": {
+                "kind": "multiply",
+                "factor": 2
+              },
+              "clauseIds": [
+                "double.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "take-five",
+      "clauses": [
+        {
+          "id": "take-five.G1",
+          "role": "Given",
+          "text": "I have an Observable of numbers."
+        },
+        {
+          "id": "take-five.W1",
+          "role": "When",
+          "text": "Numbers arrive."
+        },
+        {
+          "id": "take-five.T1",
+          "role": "Then",
+          "text": "Forward at most the first five numbers and complete at the fifth, or earlier if the source completes."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "take-five.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "retain-prefix",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "prefix",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "onLimit",
+              "value": "complete",
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            },
+            {
+              "name": "count",
+              "value": 5,
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "clauses": [
+        {
+          "id": "share.G1",
+          "role": "Given",
+          "text": "I have one result Observable and several components."
+        },
+        {
+          "id": "share.W1",
+          "role": "When",
+          "text": "Multiple components connect."
+        },
+        {
+          "id": "share.T1",
+          "role": "Then",
+          "text": "Provide their results from one shared upstream execution."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "share.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "consumers",
+              "clauseIds": [
+                "share.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "share-execution",
+              "clauseIds": [
+                "share.T1"
+              ]
+            },
+            {
+              "name": "ownership",
+              "value": "one-upstream",
+              "clauseIds": [
+                "share.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "clauses": [
+        {
+          "id": "combine.G1",
+          "role": "Given",
+          "text": "I have several Observables."
+        },
+        {
+          "id": "combine.W1",
+          "role": "When",
+          "text": "Their values become available."
+        },
+        {
+          "id": "combine.T1",
+          "role": "Then",
+          "text": "Provide their coordinated results through one Observable."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "streams",
+              "clauseIds": [
+                "combine.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "combine.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "coordinate",
+              "clauseIds": [
+                "combine.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consume",
+      "clauses": [
+        {
+          "id": "consume.G1",
+          "role": "Given",
+          "text": "I have an Observable of resulting numbers and a render function."
+        },
+        {
+          "id": "consume.W1",
+          "role": "When",
+          "text": "A connected consumer receives a number."
+        },
+        {
+          "id": "consume.T1",
+          "role": "Then",
+          "text": "Display each number using render, without producing another Observable."
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "consume.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "effect",
+              "clauseIds": [
+                "consume.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "consume",
+              "clauseIds": [
+                "consume.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-value",
+              "clauseIds": [
+                "consume.W1",
+                "consume.T1"
+              ]
+            },
+            {
+              "name": "consumer",
+              "value": {
+                "kind": "binding",
+                "ref": "render"
+              },
+              "clauseIds": [
+                "consume.G1",
+                "consume.T1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overlap",
+      "clauses": [
+        {
+          "id": "overlap.G1",
+          "text": "A consumer is connected to the workflow.",
+          "role": "Given"
+        },
+        {
+          "id": "overlap.G2",
+          "text": "Each accepted request is executed by a domain producer that describes a stream of results.",
+          "role": "And"
+        },
+        {
+          "id": "overlap.G3",
+          "text": "Exactly one request A is active.",
+          "role": "And"
+        },
+        {
+          "id": "overlap.W1",
+          "text": "A new request B arrives.",
+          "role": "When"
+        },
+        {
+          "id": "overlap.T1",
+          "text": "Start request B without disconnecting request A.",
+          "role": "Then"
+        },
+        {
+          "id": "overlap.T2",
+          "text": "Allow at most two concurrent requests.",
+          "role": "And"
+        },
+        {
+          "id": "overlap.T3",
+          "text": "Queue further arrivals until capacity becomes available.",
+          "role": "And"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "overlap.G2",
+                "overlap.W1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "overlap.G2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "execute-work",
+              "clauseIds": [
+                "overlap.G2",
+                "overlap.W1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "active-work",
+              "clauseIds": [
+                "overlap.G3",
+                "overlap.W1"
+              ]
+            },
+            {
+              "name": "producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "overlap.G2"
+              ]
+            },
+            {
+              "name": "producerAdmission",
+              "value": "on-admission",
+              "clauseIds": [
+                "overlap.G2",
+                "overlap.T1",
+                "overlap.T2",
+                "overlap.T3"
+              ]
+            },
+            {
+              "name": "onArrival",
+              "value": "start-with-current",
+              "clauseIds": [
+                "overlap.T1"
+              ]
+            },
+            {
+              "name": "capacity",
+              "value": 2,
+              "clauseIds": [
+                "overlap.T2"
+              ]
+            },
+            {
+              "name": "atCapacity",
+              "value": "queue",
+              "clauseIds": [
+                "overlap.T3"
+              ]
+            },
+            {
+              "name": "release",
+              "value": "successful-completion",
+              "clauseIds": [
+                "overlap.T3"
+              ]
+            }
+          ]
+        }
+      ],
+      "normalizationNotes": [
+        "The request producer is a symbolic domain binding, not an executed function.",
+        "The existing RIM example has a capacity-release constraint; successful completion is the intended normal release. Unhandled failure policy remains unspecified."
+      ]
+    },
+    {
+      "id": "latest",
+      "clauses": [
+        {
+          "id": "latest.G1",
+          "text": "A consumer is connected to the workflow.",
+          "role": "Given"
+        },
+        {
+          "id": "latest.G2",
+          "text": "Each accepted request is executed by a domain producer that describes a stream of results.",
+          "role": "And"
+        },
+        {
+          "id": "latest.G3",
+          "text": "Exactly one request A is active.",
+          "role": "And"
+        },
+        {
+          "id": "latest.W1",
+          "text": "A new request B arrives.",
+          "role": "When"
+        },
+        {
+          "id": "latest.T1",
+          "text": "Disconnect the previous request A.",
+          "role": "Then"
+        },
+        {
+          "id": "latest.T2",
+          "text": "Start request B.",
+          "role": "And"
+        },
+        {
+          "id": "latest.T3",
+          "text": "Do not forward later results from the disconnected request A.",
+          "role": "And"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "latest.G2",
+                "latest.W1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "latest.G2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "execute-work",
+              "clauseIds": [
+                "latest.G2",
+                "latest.W1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "active-work",
+              "clauseIds": [
+                "latest.G3",
+                "latest.W1"
+              ]
+            },
+            {
+              "name": "producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "latest.G2"
+              ]
+            },
+            {
+              "name": "producerAdmission",
+              "value": "on-admission",
+              "clauseIds": [
+                "latest.G2",
+                "latest.T1",
+                "latest.T2",
+                "latest.T3"
+              ]
+            },
+            {
+              "name": "onArrival",
+              "value": "replace-current",
+              "clauseIds": [
+                "latest.T1",
+                "latest.T2"
+              ]
+            },
+            {
+              "name": "staleResults",
+              "value": "suppress",
+              "clauseIds": [
+                "latest.T3"
+              ]
+            }
+          ]
+        }
+      ],
+      "normalizationNotes": [
+        "The request producer is a symbolic domain binding, not an executed function."
+      ]
+    },
+    {
+      "id": "queue",
+      "clauses": [
+        {
+          "id": "queue.G1",
+          "text": "A consumer is connected to the workflow.",
+          "role": "Given"
+        },
+        {
+          "id": "queue.G2",
+          "text": "Each accepted request is executed by a domain producer that describes a stream of results.",
+          "role": "And"
+        },
+        {
+          "id": "queue.G3",
+          "text": "Exactly one request A is active.",
+          "role": "And"
+        },
+        {
+          "id": "queue.W1",
+          "text": "A new request B arrives.",
+          "role": "When"
+        },
+        {
+          "id": "queue.T1",
+          "text": "Keep request A active.",
+          "role": "Then"
+        },
+        {
+          "id": "queue.T2",
+          "text": "Queue request B until request A successfully completes.",
+          "role": "And"
+        },
+        {
+          "id": "queue.T3",
+          "text": "Process queued requests in their arrival order.",
+          "role": "And"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "queue.G2",
+                "queue.W1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "queue.G2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "execute-work",
+              "clauseIds": [
+                "queue.G2",
+                "queue.W1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "active-work",
+              "clauseIds": [
+                "queue.G3",
+                "queue.W1"
+              ]
+            },
+            {
+              "name": "producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "queue.G2"
+              ]
+            },
+            {
+              "name": "producerAdmission",
+              "value": "on-admission",
+              "clauseIds": [
+                "queue.G2",
+                "queue.T1",
+                "queue.T2",
+                "queue.T3"
+              ]
+            },
+            {
+              "name": "onArrival",
+              "value": "defer-new",
+              "clauseIds": [
+                "queue.T1",
+                "queue.T2"
+              ]
+            },
+            {
+              "name": "release",
+              "value": "successful-completion",
+              "clauseIds": [
+                "queue.T2"
+              ]
+            },
+            {
+              "name": "order",
+              "value": "arrival-order",
+              "clauseIds": [
+                "queue.T3"
+              ]
+            }
+          ]
+        }
+      ],
+      "normalizationNotes": [
+        "The request producer is a symbolic domain binding, not an executed function."
+      ]
+    },
+    {
+      "id": "ignore",
+      "clauses": [
+        {
+          "id": "ignore.G1",
+          "text": "A consumer is connected to the workflow.",
+          "role": "Given"
+        },
+        {
+          "id": "ignore.G2",
+          "text": "Each accepted request is executed by a domain producer that describes a stream of results.",
+          "role": "And"
+        },
+        {
+          "id": "ignore.G3",
+          "text": "Exactly one request A is active.",
+          "role": "And"
+        },
+        {
+          "id": "ignore.W1",
+          "text": "A new request B arrives.",
+          "role": "When"
+        },
+        {
+          "id": "ignore.T1",
+          "text": "Keep request A active.",
+          "role": "Then"
+        },
+        {
+          "id": "ignore.T2",
+          "text": "Ignore request B without starting or queuing it.",
+          "role": "And"
+        },
+        {
+          "id": "ignore.T3",
+          "text": "Accept a later request when the active request has completed.",
+          "role": "And"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "ignore.G2",
+                "ignore.W1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "ignore.G2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "execute-work",
+              "clauseIds": [
+                "ignore.G2",
+                "ignore.W1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "active-work",
+              "clauseIds": [
+                "ignore.G3",
+                "ignore.W1"
+              ]
+            },
+            {
+              "name": "producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "ignore.G2"
+              ]
+            },
+            {
+              "name": "producerAdmission",
+              "value": "on-admission",
+              "clauseIds": [
+                "ignore.G2",
+                "ignore.T1",
+                "ignore.T2",
+                "ignore.T3"
+              ]
+            },
+            {
+              "name": "onArrival",
+              "value": "reject-new",
+              "clauseIds": [
+                "ignore.T1",
+                "ignore.T2"
+              ]
+            },
+            {
+              "name": "release",
+              "value": "successful-completion",
+              "clauseIds": [
+                "ignore.T3"
+              ]
+            }
+          ]
+        }
+      ],
+      "normalizationNotes": [
+        "The request producer is a symbolic domain binding, not an executed function."
+      ]
+    },
+    {
+      "id": "array-and-double",
+      "clauses": [
+        {
+          "id": "array-and-double.G1",
+          "role": "Given",
+          "text": "I have an array of numbers called numbers but no Observable."
+        },
+        {
+          "id": "array-and-double.W1",
+          "role": "When",
+          "text": "A consumer requests the numbers as a stream."
+        },
+        {
+          "id": "array-and-double.T1",
+          "role": "Then",
+          "text": "Provide each array element in order and complete after the final element."
+        },
+        {
+          "id": "array-and-double.T2",
+          "role": "And",
+          "text": "Emit twice the value of every element in the resulting stream."
+        }
+      ],
+      "units": [
+        {
+          "id": "source",
+          "after": [],
+          "facts": [
+            {
+              "name": "input",
+              "value": "array",
+              "clauseIds": [
+                "array-and-double.G1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "adapt",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-element",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "order",
+              "value": "input-order",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "onExhaustion",
+              "value": "complete",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "collection",
+              "value": {
+                "kind": "binding",
+                "ref": "numbers"
+              },
+              "clauseIds": [
+                "array-and-double.G1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "projection",
+          "after": [
+            "source"
+          ],
+          "facts": [
+            {
+              "name": "input",
+              "value": "stream",
+              "clauseIds": [
+                "array-and-double.T1"
+              ]
+            },
+            {
+              "name": "output",
+              "value": "stream",
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            },
+            {
+              "name": "operation",
+              "value": "compute",
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            },
+            {
+              "name": "scope",
+              "value": "each-value",
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            },
+            {
+              "name": "projection",
+              "value": {
+                "kind": "multiply",
+                "factor": 2
+              },
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

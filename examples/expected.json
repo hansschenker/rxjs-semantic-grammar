@@ -1,0 +1,1055 @@
+[
+  {
+    "scenario": "array-source",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Production",
+          "topology": {
+            "pattern": "Production",
+            "cardinality": "0 → 1",
+            "view": "description"
+          },
+          "family": null,
+          "strategy": null,
+          "boundaryPolicy": "source.adapt",
+          "parameterization": [
+            {
+              "category": null,
+              "role": "source input binding",
+              "value": {
+                "kind": "binding",
+                "ref": "numbers"
+              },
+              "clauseIds": [
+                "array-source.G1"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "production/mode=adapt"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "array-source.G1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "array-source.T1"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "array-source.T1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "array-source.T1"
+                ]
+              },
+              {
+                "fact": "order",
+                "clauseIds": [
+                  "array-source.T1"
+                ]
+              },
+              {
+                "fact": "onExhaustion",
+                "clauseIds": [
+                  "array-source.T1"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "collection",
+                "clauseIds": [
+                  "array-source.G1"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "adapt-array"
+      }
+    ]
+  },
+  {
+    "scenario": "double",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Transformation",
+            "cardinality": "1 → 1",
+            "view": "description"
+          },
+          "family": "VAL",
+          "strategy": "VAL.Project",
+          "parameterization": [
+            {
+              "category": "fn",
+              "role": "projection function",
+              "value": {
+                "kind": "multiply",
+                "factor": 2
+              },
+              "clauseIds": [
+                "double.T1"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "project/form=function"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "double.G1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "double.T1"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "double.T1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "double.W1",
+                  "double.T1"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "projection",
+                "clauseIds": [
+                  "double.T1"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "project-each"
+      }
+    ]
+  },
+  {
+    "scenario": "take-five",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Transformation",
+            "cardinality": "1 → 1",
+            "view": "description"
+          },
+          "family": "LIF",
+          "strategy": "LIF.Take",
+          "parameterization": [
+            {
+              "category": "n",
+              "role": "maximum number of prefix values",
+              "value": 5,
+              "clauseIds": [
+                "take-five.T1"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "gate/direction=take/position=head"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "take-five.G1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "take-five.T1"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "take-five.T1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "take-five.T1"
+                ]
+              },
+              {
+                "fact": "onLimit",
+                "clauseIds": [
+                  "take-five.T1"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "count",
+                "clauseIds": [
+                  "take-five.T1"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "take-prefix"
+      }
+    ]
+  },
+  {
+    "scenario": "share",
+    "status": "unresolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "unresolved",
+        "issues": [],
+        "questions": [
+          "Which values must late consumers receive: live only, current/initial, retained history, or final result?",
+          "Who opens and closes the upstream connection: manually, by consumer count, or within a scope?",
+          "What should happen after completion, error or last disconnect?"
+        ],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Distribution",
+            "cardinality": "1 → N",
+            "view": "execution"
+          },
+          "family": "SHR",
+          "strategy": null,
+          "parameterization": [],
+          "grammarCases": [],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "share.G1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "share.T1"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "share.T1"
+                ]
+              },
+              {
+                "fact": "ownership",
+                "clauseIds": [
+                  "share.T1"
+                ]
+              }
+            ],
+            "parameterFacts": []
+          }
+        },
+        "ruleId": "share-execution"
+      }
+    ]
+  },
+  {
+    "scenario": "combine",
+    "status": "unresolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "unresolved",
+        "issues": [],
+        "questions": [
+          "Should values flow as they arrive, sequentially, as latest-value combinations, as positional pairs, from the first responder, or after successful completion?",
+          "Which inputs and emission trigger are required?"
+        ],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Combination",
+            "cardinality": "N → 1",
+            "view": "description"
+          },
+          "family": "COO",
+          "strategy": null,
+          "parameterization": [],
+          "grammarCases": [],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "combine.G1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "combine.T1"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "combine.T1"
+                ]
+              }
+            ],
+            "parameterFacts": []
+          }
+        },
+        "ruleId": "coordinate-streams"
+      }
+    ]
+  },
+  {
+    "scenario": "consume",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Consumption",
+          "topology": {
+            "pattern": "Consumption",
+            "cardinality": "1 → 0",
+            "view": "description"
+          },
+          "family": null,
+          "strategy": null,
+          "boundaryPolicy": "consumption",
+          "parameterization": [
+            {
+              "category": "fn",
+              "role": "external consumer function",
+              "value": {
+                "kind": "binding",
+                "ref": "render"
+              },
+              "clauseIds": [
+                "consume.G1",
+                "consume.T1"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "consumption/mode=subscribe"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "consume.G1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "consume.T1"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "consume.T1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "consume.W1",
+                  "consume.T1"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "consumer",
+                "clauseIds": [
+                  "consume.G1",
+                  "consume.T1"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "consume-values"
+      }
+    ]
+  },
+  {
+    "scenario": "overlap",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Dynamic Expansion",
+            "patterns": [
+              "Dynamic Expansion",
+              "Flattening"
+            ],
+            "cardinality": "1 → 1",
+            "view": "description-and-inner-execution"
+          },
+          "family": "CON",
+          "strategy": "CON.Overlap",
+          "parameterization": [
+            {
+              "category": "sel",
+              "role": "inner producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "overlap.G2"
+              ]
+            },
+            {
+              "category": "max",
+              "role": "maximum concurrent executions",
+              "value": 2,
+              "clauseIds": [
+                "overlap.T2"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "flatten/admission=merge/input=project"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "overlap.G2",
+                  "overlap.W1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "overlap.G2"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "overlap.G2",
+                  "overlap.W1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "overlap.G3",
+                  "overlap.W1"
+                ]
+              },
+              {
+                "fact": "onArrival",
+                "clauseIds": [
+                  "overlap.T1"
+                ]
+              },
+              {
+                "fact": "atCapacity",
+                "clauseIds": [
+                  "overlap.T3"
+                ]
+              },
+              {
+                "fact": "release",
+                "clauseIds": [
+                  "overlap.T3"
+                ]
+              },
+              {
+                "fact": "producerAdmission",
+                "clauseIds": [
+                  "overlap.G2",
+                  "overlap.T1",
+                  "overlap.T2",
+                  "overlap.T3"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "producer",
+                "clauseIds": [
+                  "overlap.G2"
+                ]
+              },
+              {
+                "fact": "capacity",
+                "clauseIds": [
+                  "overlap.T2"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "overlap-work"
+      }
+    ]
+  },
+  {
+    "scenario": "latest",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Dynamic Expansion",
+            "patterns": [
+              "Dynamic Expansion",
+              "Flattening"
+            ],
+            "cardinality": "1 → 1",
+            "view": "description-and-inner-execution"
+          },
+          "family": "CON",
+          "strategy": "CON.Latest",
+          "parameterization": [
+            {
+              "category": "sel",
+              "role": "inner producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "latest.G2"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "flatten/admission=switch/input=project"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "latest.G2",
+                  "latest.W1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "latest.G2"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "latest.G2",
+                  "latest.W1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "latest.G3",
+                  "latest.W1"
+                ]
+              },
+              {
+                "fact": "onArrival",
+                "clauseIds": [
+                  "latest.T1",
+                  "latest.T2"
+                ]
+              },
+              {
+                "fact": "staleResults",
+                "clauseIds": [
+                  "latest.T3"
+                ]
+              },
+              {
+                "fact": "producerAdmission",
+                "clauseIds": [
+                  "latest.G2",
+                  "latest.T1",
+                  "latest.T2",
+                  "latest.T3"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "producer",
+                "clauseIds": [
+                  "latest.G2"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "replace-work"
+      }
+    ]
+  },
+  {
+    "scenario": "queue",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Dynamic Expansion",
+            "patterns": [
+              "Dynamic Expansion",
+              "Flattening"
+            ],
+            "cardinality": "1 → 1",
+            "view": "description-and-inner-execution"
+          },
+          "family": "CON",
+          "strategy": "CON.Queue",
+          "parameterization": [
+            {
+              "category": "sel",
+              "role": "inner producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "queue.G2"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "flatten/admission=concat/input=project"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "queue.G2",
+                  "queue.W1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "queue.G2"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "queue.G2",
+                  "queue.W1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "queue.G3",
+                  "queue.W1"
+                ]
+              },
+              {
+                "fact": "onArrival",
+                "clauseIds": [
+                  "queue.T1",
+                  "queue.T2"
+                ]
+              },
+              {
+                "fact": "release",
+                "clauseIds": [
+                  "queue.T2"
+                ]
+              },
+              {
+                "fact": "order",
+                "clauseIds": [
+                  "queue.T3"
+                ]
+              },
+              {
+                "fact": "producerAdmission",
+                "clauseIds": [
+                  "queue.G2",
+                  "queue.T1",
+                  "queue.T2",
+                  "queue.T3"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "producer",
+                "clauseIds": [
+                  "queue.G2"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "queue-work"
+      }
+    ]
+  },
+  {
+    "scenario": "ignore",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "u1",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Dynamic Expansion",
+            "patterns": [
+              "Dynamic Expansion",
+              "Flattening"
+            ],
+            "cardinality": "1 → 1",
+            "view": "description-and-inner-execution"
+          },
+          "family": "CON",
+          "strategy": "CON.Ignore",
+          "parameterization": [
+            {
+              "category": "sel",
+              "role": "inner producer",
+              "value": {
+                "kind": "binding",
+                "ref": "executeRequest"
+              },
+              "clauseIds": [
+                "ignore.G2"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "flatten/admission=exhaust/input=project"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "ignore.G2",
+                  "ignore.W1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "ignore.G2"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "ignore.G2",
+                  "ignore.W1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "ignore.G3",
+                  "ignore.W1"
+                ]
+              },
+              {
+                "fact": "onArrival",
+                "clauseIds": [
+                  "ignore.T1",
+                  "ignore.T2"
+                ]
+              },
+              {
+                "fact": "release",
+                "clauseIds": [
+                  "ignore.T3"
+                ]
+              },
+              {
+                "fact": "producerAdmission",
+                "clauseIds": [
+                  "ignore.G2",
+                  "ignore.T1",
+                  "ignore.T2",
+                  "ignore.T3"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "producer",
+                "clauseIds": [
+                  "ignore.G2"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "ignore-work"
+      }
+    ]
+  },
+  {
+    "scenario": "array-and-double",
+    "status": "resolved",
+    "issues": [],
+    "intentions": [
+      {
+        "unitId": "source",
+        "after": [],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Production",
+          "topology": {
+            "pattern": "Production",
+            "cardinality": "0 → 1",
+            "view": "description"
+          },
+          "family": null,
+          "strategy": null,
+          "boundaryPolicy": "source.adapt",
+          "parameterization": [
+            {
+              "category": null,
+              "role": "source input binding",
+              "value": {
+                "kind": "binding",
+                "ref": "numbers"
+              },
+              "clauseIds": [
+                "array-and-double.G1"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "production/mode=adapt"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "array-and-double.G1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "array-and-double.T1"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "array-and-double.T1"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "array-and-double.T1"
+                ]
+              },
+              {
+                "fact": "order",
+                "clauseIds": [
+                  "array-and-double.T1"
+                ]
+              },
+              {
+                "fact": "onExhaustion",
+                "clauseIds": [
+                  "array-and-double.T1"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "collection",
+                "clauseIds": [
+                  "array-and-double.G1"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "adapt-array"
+      },
+      {
+        "unitId": "projection",
+        "after": [
+          "source"
+        ],
+        "status": "resolved",
+        "issues": [],
+        "questions": [],
+        "intention": {
+          "phase": "Transformation",
+          "topology": {
+            "pattern": "Transformation",
+            "cardinality": "1 → 1",
+            "view": "description"
+          },
+          "family": "VAL",
+          "strategy": "VAL.Project",
+          "parameterization": [
+            {
+              "category": "fn",
+              "role": "projection function",
+              "value": {
+                "kind": "multiply",
+                "factor": 2
+              },
+              "clauseIds": [
+                "array-and-double.T2"
+              ]
+            }
+          ],
+          "grammarCases": [
+            "project/form=function"
+          ],
+          "trace": {
+            "decisionFacts": [
+              {
+                "fact": "input",
+                "clauseIds": [
+                  "array-and-double.T1"
+                ]
+              },
+              {
+                "fact": "output",
+                "clauseIds": [
+                  "array-and-double.T2"
+                ]
+              },
+              {
+                "fact": "operation",
+                "clauseIds": [
+                  "array-and-double.T2"
+                ]
+              },
+              {
+                "fact": "scope",
+                "clauseIds": [
+                  "array-and-double.T2"
+                ]
+              }
+            ],
+            "parameterFacts": [
+              {
+                "fact": "projection",
+                "clauseIds": [
+                  "array-and-double.T2"
+                ]
+              }
+            ]
+          }
+        },
+        "ruleId": "project-each"
+      }
+    ]
+  }
+]
